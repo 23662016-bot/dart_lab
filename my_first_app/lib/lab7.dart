@@ -1,29 +1,7 @@
-import 'package:flutter/material.dart';
 
-void main() => runApp(const MyApp());
+import 'package:material_ui/material_ui.dart';
+import 'cong_viec.dart';
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Danh Sach Cong Viec',
-      theme: ThemeData(primarySwatch: Colors.indigo),
-      home: const TrangTodo(),
-    );
-  }
-}
-
-// Bước 1: Mô hình dữ liệu công việc
-class CongViec {
-  String tieuDe;
-  bool hoanThanh;
-  CongViec(this.tieuDe, {this.hoanThanh = false});
-}
-
-// Bước 2: StatefulWidget và danh sách công việc
 class TrangTodo extends StatefulWidget {
   const TrangTodo({super.key});
 
@@ -36,28 +14,37 @@ class _TrangTodoState extends State<TrangTodo> {
     CongViec('Hoc Dart co ban'),
     CongViec('Hoc Flutter widget'),
   ];
+
   final TextEditingController _controller = TextEditingController();
 
+  // Them cong viec
   void _themCongViec() {
-    if (_controller.text.trim().isEmpty) return;
+    final String noiDung = _controller.text.trim();
+
+    if (noiDung.isEmpty) return;
+
     setState(() {
-      _dsCongViec.add(CongViec(_controller.text.trim()));
+      _dsCongViec.add(CongViec(noiDung));
       _controller.clear();
     });
   }
 
-  void _toggleHoanThanh(int index) {
+  // Danh dau hoan thanh
+  void _toggleHoanThanh(int index, bool value) {
     setState(() {
-      _dsCongViec[index].hoanThanh = !_dsCongViec[index].hoanThanh;
+      _dsCongViec[index].hoanThanh = value;
     });
   }
 
-  void _xoaCongViec(int index) {
-    setState(() => _dsCongViec.removeAt(index));
+  // Xoa mot cong viec
+  void _xoaCongViec(CongViec cv) {
+    setState(() {
+      _dsCongViec.remove(cv);
+    });
   }
 
-  // Bài tập 2: Xóa tất cả công việc đã hoàn thành
-  void _xoaTatCaDaHoanThanh() {
+  // Xoa tat ca cong viec da hoan thanh
+  void _xoaCongViecHoanThanh() {
     setState(() {
       _dsCongViec.removeWhere((cv) => cv.hoanThanh);
     });
@@ -71,111 +58,167 @@ class _TrangTodoState extends State<TrangTodo> {
 
   @override
   Widget build(BuildContext context) {
-    // Bài tập 1: Tính số công việc chưa hoàn thành (X) và tổng số việc (Y)
-    final int chuaHoanThanh = _dsCongViec.where((cv) => !cv.hoanThanh).length;
-    final int tongCongViec = _dsCongViec.length;
+    // Dem so cong viec chua hoan thanh
+    final int conLai =
+        _dsCongViec.where((cv) => !cv.hoanThanh).length;
+
+    final int tong = _dsCongViec.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Danh sach cong viec')),
-      body: Column(
-        children: [
-          // Ô nhập công việc mới
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+      appBar: AppBar(
+        title: const Text('Danh sach cong viec'),
+        backgroundColor: Colors.teal,
+        foregroundColor: Colors.white,
+      ),
+
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+
+        child: Column(
+          children: [
+            // Khu vuc nhap cong viec
+            Row(
               children: [
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    onSubmitted: (_) => _themCongViec(),
                     decoration: const InputDecoration(
-                      hintText: 'Nhap cong viec moi...',
+                      hintText: 'Nhap cong viec...',
                       border: OutlineInputBorder(),
                     ),
+                    onSubmitted: (_) => _themCongViec(),
                   ),
                 ),
+
                 const SizedBox(width: 8),
+
                 ElevatedButton(
                   onPressed: _themCongViec,
                   child: const Text('Them'),
                 ),
               ],
             ),
-          ),
 
-          // Bài tập 1 & Bài tập 2: Thanh thống kê và nút xóa các việc đã hoàn thành
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Con lai: $chuaHoanThanh / $tongCongViec cong viec',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
+            const SizedBox(height: 16),
+
+            // Hien thi so cong viec con lai
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Con lai: $conLai / $tong cong viec',
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
-                TextButton.icon(
-                  onPressed: _xoaTatCaDaHoanThanh,
-                  icon: const Icon(Icons.delete_sweep, color: Colors.red),
-                  label: const Text(
-                    'Xoa da hoan thanh',
-                    style: TextStyle(color: Colors.red),
-                  ),
+              ),
+            ),
+
+            const SizedBox(height: 8),
+
+            // Nut xoa cong viec da hoan thanh
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _dsCongViec.any((cv) => cv.hoanThanh)
+                    ? _xoaCongViecHoanThanh
+                    : null,
+                icon: const Icon(Icons.delete),
+                label: const Text(
+                  'Xoa tat ca cong viec da hoan thanh',
                 ),
-              ],
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+              ),
             ),
-          ),
-          const Divider(height: 1),
 
-          // Danh sách công việc
-          Expanded(
-            child: ListView.builder(
-              itemCount: _dsCongViec.length,
-              itemBuilder: (context, index) {
-                final cv = _dsCongViec[index];
+            const SizedBox(height: 8),
 
-                // Bài tập 3: Bọc bằng Dismissible để vuốt trái/phải xóa công việc
-                return Dismissible(
-                  key: ObjectKey(cv),
-                  direction: DismissDirection.horizontal,
-                  background: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.only(left: 20),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  secondaryBackground: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 20),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) {
-                    _xoaCongViec(index);
-                  },
-                  child: ListTile(
-                    leading: Checkbox(
-                      value: cv.hoanThanh,
-                      onChanged: (_) => _toggleHoanThanh(index),
+            // Danh sach cong viec
+            Expanded(
+              child: _dsCongViec.isEmpty
+                  ? const Center(
+                      child: Text('Chua co cong viec nao!'),
+                    )
+                  : ListView.builder(
+                      itemCount: _dsCongViec.length,
+
+                      itemBuilder: (context, index) {
+                        final cv = _dsCongViec[index];
+
+                        return Dismissible(
+                          key: ValueKey(cv),
+
+                          direction: DismissDirection.horizontal,
+
+                          // Nen khi vuot
+                          background: Container(
+                            color: Colors.red,
+                            alignment: Alignment.centerLeft,
+                            padding: const EdgeInsets.only(left: 20),
+                            child: const Icon(
+                              Icons.delete,
+                              color: Colors.white,
+                            ),
+                          ),
+
+                          secondaryBackground: Container(
+                            color: Colors.red,
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 20),
+                            child: const Icon(
+                              Icons.delete,
+                              color: Colors.white,
+                            ),
+                          ),
+
+                          // Xoa khi vuot
+                          onDismissed: (direction) {
+                            _xoaCongViec(cv);
+                          },
+
+                          child: Card(
+                            child: ListTile(
+                              leading: Checkbox(
+                                value: cv.hoanThanh,
+                                onChanged: (value) {
+                                  _toggleHoanThanh(
+                                    index,
+                                    value ?? false,
+                                  );
+                                },
+                              ),
+
+                              title: Text(
+                                cv.tieuDe,
+                                style: TextStyle(
+                                  decoration: cv.hoanThanh
+                                      ? TextDecoration.lineThrough
+                                      : TextDecoration.none,
+                                  color: cv.hoanThanh
+                                      ? Colors.grey
+                                      : Colors.black,
+                                ),
+                              ),
+
+                              trailing: IconButton(
+                                icon: const Icon(
+                                  Icons.delete,
+                                  color: Colors.red,
+                                ),
+                                onPressed: () {
+                                  _xoaCongViec(cv);
+                                },
+                              ),
+                            ),
+                          ),
+                        );
+                      },
                     ),
-                    // Bước 3: Style gạch ngang và đổi màu xám khi hoàn thành
-                    title: Text(
-                      cv.tieuDe,
-                      style: TextStyle(
-                        decoration: cv.hoanThanh
-                            ? TextDecoration.lineThrough
-                            : TextDecoration.none,
-                        color: cv.hoanThanh ? Colors.grey : Colors.black,
-                      ),
-                    ),
-                  ),
-                );
-              },
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,0 +1,15 @@
+lab 6:
+Câu 1: Vì sao Column có thể bị tràn nội dung?
+Vì Column sắp xếp các widget theo chiều dọc. Khi tổng chiều cao nội dung vượt quá không gian hiển thị, giao diện có thể bị tràn.
+Câu 2: Vai trò của SingleChildScrollView là gì?
+SingleChildScrollView cho phép cuộn nội dung khi nội dung dài hơn kích thước màn hình, giúp tránh lỗi tràn giao diện.
+lab 7:
+ListView.builder giúp tối ưu hiệu suất vì chỉ tạo các widget cần thiết khi chúng xuất hiện trên màn hình. Điều này giúp tiết kiệm bộ nhớ và giảm thời gian xử lý khi danh sách có nhiều phần tử. Trong khi đó, ListView(children: [...]) thường tạo sẵn toàn bộ widget trong danh sách.
+lab8:
+Câu hỏi: Vì sao nên dùng List.unmodifiable(_ds) thay vì trả về trực tiếp _ds?
+**Trả lời:**
+Sử dụng `List.unmodifiable(_ds)` để bảo vệ danh sách công việc, tránh việc các thành phần bên ngoài tự ý thêm, xóa hoặc thay đổi danh sách trực tiếp.
+
+Nếu trả về trực tiếp `_ds`, các Widget khác có thể chỉnh sửa dữ liệu mà không thông qua các phương thức trong `TodoModel`. Khi đó, `notifyListeners()` có thể không được gọi và giao diện không được cập nhật đúng cách.
+
+Vì vậy, sử dụng `List.unmodifiable(_ds)` giúp bảo vệ dữ liệu, kiểm soát việc thay đổi trạng thái thông qua các phương thức như `them()`, `xoa()`, `toggle()` và `suaTieuDe()`, đồng thời đảm bảo Provider thông báo cập nhật giao diện.
