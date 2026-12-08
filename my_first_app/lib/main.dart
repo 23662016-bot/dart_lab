@@ -1,24 +1,13 @@
 
 import 'package:material_ui/material_ui.dart';
-import 'lab9.dart';
+import 'lab10/lab10_app.dart';
+import 'supabase_connection.dart';
 
-void main() {
-  runApp(const Lab9App());
-}
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  await SupabaseConnection.initialize();
+  await SupabaseConnection.testConnection();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Lab 9 - Users',
-      theme: ThemeData(
-        primarySwatch: Colors.indigo,
-        useMaterial3: true,
-      ),
-      home: const TrangNguoiDung(),
-    );
-  }
+  runApp(const Lab10App());
 }

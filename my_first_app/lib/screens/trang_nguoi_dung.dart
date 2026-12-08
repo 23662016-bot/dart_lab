@@ -70,7 +70,7 @@ class _TrangNguoiDungState extends State<TrangNguoiDung> {
                 leading: CircleAvatar(
                   child: Text('${nguoiDung.id}'),
                 ),
-                title: Text(nguoiDung.ten),
+                title: Text(nguoiDung.name),
                 subtitle: Text(nguoiDung.email),
               );
             },
